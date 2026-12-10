@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp Outreach Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F8B8D;--green:#1F9D62;--red:#D9434A;--amber:#D9941A;--gray:#7B8794;--ink:#12303A;--mute:#5E7680;
+--card:rgba(255,255,255,.62);--edge:rgba(255,255,255,.85)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,sans-serif;
+background:linear-gradient(135deg,#E4FAF1 0%,#C3EEE6 45%,#9FD9DC 100%) fixed}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 18px}
+.glass{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--edge);
+border-radius:20px;box-shadow:0 10px 30px rgba(15,100,110,.12);padding:20px;transition:transform .2s,box-shadow .2s}
+.glass:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(15,100,110,.18)}
+header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.4px}
+.sub{color:var(--mute)}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--mute)}
+.right{display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--mute)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--teal);color:#fff;border:0;border-radius:12px;padding:9px 16px;font-weight:600;transition:filter .2s}
+.btn:hover{filter:brightness(1.1)}.btn.ghost{background:rgba(255,255,255,.7);color:var(--teal);border:1px solid var(--edge)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.notice{background:rgba(255,247,224,.85);border:1px solid #F0DDA0;color:#6B4E0A;padding:9px 14px;border-radius:12px;margin-bottom:16px;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px;margin-bottom:18px}
+.num{font-size:32px;font-weight:800;letter-spacing:-.8px;line-height:1.2;margin-top:4px}
+.cards .glass{padding:16px 18px}
+.progress .big{font-size:40px;font-weight:800;letter-spacing:-1px}
+.bar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:rgba(15,100,110,.1);margin:10px 0}
+.bar i{display:block;transition:width .8s}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--mute)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+.donut{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.hbar{margin:9px 0}.hbar div:first-child{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.track{height:9px;border-radius:9px;background:rgba(15,100,110,.1)}.track i{display:block;height:100%;border-radius:9px;background:var(--red);transition:width .8s}
+.days{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:10px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11.5px;color:var(--mute)}
+.day i{display:block;width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(var(--teal),#47B7B2);min-height:2px;transition:height .8s}
+.day b{color:var(--ink);font-size:12px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:12px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--edge);background:rgba(255,255,255,.55);border-radius:99px;padding:6px 14px;color:var(--mute);font-weight:600}
+.tabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+input[type=search]{padding:9px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.75);font:inherit;min-width:220px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}
+th{text-align:left;padding:9px 10px;border-bottom:1px solid rgba(15,100,110,.15)}
+td{padding:10px;border-bottom:1px solid rgba(15,100,110,.08)}tbody tr:hover{background:rgba(255,255,255,.5)}
+.pill{display:inline-block;padding:2px 11px;border-radius:99px;font-size:12px;font-weight:600}
+.p-Sent{background:#DDF4E8;color:var(--green)}.p-Failed{background:#FCE3E4;color:var(--red)}
+.p-Pending{background:#FCEFD2;color:#A56E06}.p-OptedOut{background:#E7EAEE;color:var(--gray)}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--mute);font-size:13px}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.skel{border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,.4),rgba(255,255,255,.9),rgba(255,255,255,.4));background-size:200% 100%;animation:sh 1.2s infinite;height:34px}
+@keyframes sh{to{background-position:-200% 0}}
+nav{display:flex;gap:4px;background:rgba(255,255,255,.55);border:1px solid var(--edge);border-radius:12px;padding:3px}
+nav button{background:transparent;border:0;border-radius:9px;padding:7px 14px;font-weight:600;color:var(--mute)}
+nav button.on{background:var(--teal);color:#fff}
+.set{max-width:640px}.set h2{margin:0 0 4px;font-size:18px}
+.set label{display:block;font-weight:600;margin:14px 0 6px}
+.set input{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.8);font:inherit}
+.set textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.8);font:12.5px/1.5 Consolas,monospace;resize:none}
+.snote{margin-top:12px;color:var(--green);font-size:13px}
+.right{flex-wrap:wrap}
+footer{text-align:center;color:var(--mute);font-size:12.5px;padding:22px 0 6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>WhatsApp Outreach Dashboard</h1><div class="sub">Campaign progress</div></div>
+    <div class="right"><nav><button id="tabD" class="on">Dashboard</button><button id="tabS">Settings</button></nav><span id="updated">Last updated: -</span><button class="btn" id="refresh">Refresh</button></div>
+  </header>
+  <div id="viewD">
+  <div id="notice" class="notice" hidden></div>
+  <section class="cards" id="cards"></section>
+  <section class="glass progress" id="progress"></section>
+  <section class="two">
+    <div class="glass"><div class="lbl">Delivery breakdown</div><div id="donut" style="margin-top:12px"></div></div>
+    <div class="glass"><div class="lbl">Failure reasons</div><div id="fails" style="margin-top:10px"></div></div>
+  </section>
+  <section class="glass"><div class="lbl">Daily activity - messages sent, last 10 days</div><div class="days" id="days"></div></section>
+  <section class="glass" style="margin-top:18px">
+    <div class="lbl">Contacts</div>
+    <div class="tools">
+      <div class="tabs" id="tabs"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><input type="search" id="q" placeholder="Search name or phone" aria-label="Search"><button class="btn ghost" id="csv">Export CSV</button></div>
+    </div>
+    <div class="tw"><table><thead><tr><th>Name</th><th>Phone</th><th>Status</th><th>Delivery Status</th><th>Sent At</th><th>Error Reason</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="pager"><span id="count"></span><span><button class="btn ghost" id="prev">Previous</button> <span id="pg"></span> <button class="btn ghost" id="next">Next</button></span></div>
+  </section>
+  </div>
+  <section id="viewS" class="glass set" hidden>
+    <h2>Settings</h2>
+    <div class="sub">Where the dashboard reads its Google Sheet data from.</div>
+    <label for="url">Dashboard webhook URL</label>
+    <input id="url" type="url" placeholder="https://your-n8n.com/webhook/whatsapp-dashboard">
+    <button class="btn" id="save" style="margin-top:14px">Save</button>
+    <div id="snote" class="snote" hidden></div>
+    <div id="cfgbox" hidden>
+      <label for="cfg">Make it the same on every device</label>
+      <div class="sub" style="margin-bottom:8px">Open <b>config.js</b> in your GitHub repository, replace its content with the text below and commit. After that, the dashboard link opens with this setting on any phone or computer.</div>
+      <textarea id="cfg" rows="3" readonly></textarea>
+      <button class="btn ghost" id="copy" style="margin-top:8px">Copy</button>
+    </div>
+  </section>
+  <footer>Powered by Abdullah Automates</footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+/* ===== Configuration ===== */
+const DATA_URL = "PASTE_N8N_WEBHOOK_URL_HERE"; // default link; the Settings tab link overrides it
+const REFRESH_MS = 60000;                      // auto-refresh interval
+const PAGE_SIZE = 15;                          // table rows per page
+const DAYS = 10;                               // days shown in daily activity
+const CFG = window.DASHBOARD_CONFIG || {};      // shared settings from config.js (same on every device)
+
+const $ = id => document.getElementById(id);
+const low = v => String(v == null ? '' : v).trim().toLowerCase();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+const STATUS = { pending:'Pending', sent:'Sent', failed:'Failed', 'opted out':'Opted Out' };
+let rows = [], tab = 'All', q = '', page = 1, firstLoad = true;
+
+/* ===== Data ===== */
+function normalize(r) {
+  r = r.json || r.fields || r;
+  const g = k => { const key = Object.keys(r).find(x => low(x) === low(k)); return key ? r[key] : ''; };
+  const st = low(g('Status'));
+  return { name: String(g('Name') || '').trim(), phone: String(g('Phone') || '').replace(/\D/g, ''),
+    status: st ? (STATUS[st] || cap(st)) : 'Pending', msgId: g('Message ID'),
+    sentAt: g('Sent At') ? new Date(g('Sent At')) : null, error: String(g('Error Reason') || '').trim(),
+    delivery: low(g('Delivery Status')) };
+}
+const getUrl = () => store.get('dataUrl') || CFG.dataUrl || DATA_URL;
+async function load() {
+  const note = $('notice'), url = getUrl(); let msg = '';
+  if (!url || url.startsWith('PASTE')) { rows = []; msg = 'No data connected yet. Open Settings and add your webhook link.'; }
+  else try {
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    let raw = await res.json(); if (!Array.isArray(raw)) raw = raw.data || raw.rows || raw.items || [raw];
+    rows = raw.filter(r => r && typeof r === 'object').map(normalize);
+  } catch (e) { msg = 'Could not load live data (' + e.message + '). Check the webhook link and the CORS setting.'; }
+  note.hidden = !msg; note.textContent = msg;
+  if (!msg) $('updated').textContent = 'Last updated: ' + new Date().toLocaleTimeString([], { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+  render(); firstLoad = false;
+}
+
+/* ===== Helpers ===== */
+const mask = d => d.length >= 10 ? '+' + d.slice(0,2) + ' ' + d.slice(2,5) + ' ***' + d.slice(-4) : (d ? '***' + d.slice(-3) : '');
+const fmt = d => d && !isNaN(d) ? d.toLocaleString([], { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }) : '';
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+function countUp(el, n) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return el.textContent = n.toLocaleString();
+  const t0 = performance.now();
+  (function step(t) { const p = Math.min((t - t0) / 700, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))).toLocaleString(); if (p < 1) requestAnimationFrame(step); })(t0);
+}
+function skeleton() {
+  $('cards').innerHTML = '<div class="glass"><div class="skel"></div></div>'.repeat(6);
+  $('progress').innerHTML = '<div class="skel" style="height:70px"></div>';
+  ['donut','fails','days'].forEach(id => $(id).innerHTML = '<div class="skel" style="height:110px;width:100%"></div>');
+  $('rows').innerHTML = '<tr><td colspan="6"><div class="skel"></div></td></tr>'.repeat(4);
+}
+
+/* ===== Render ===== */
+function render() {
+  const total = rows.length, by = s => rows.filter(r => r.status === s).length;
+  const sent = by('Sent'), failed = by('Failed'), pending = by('Pending');
+  const delivered = rows.filter(r => r.delivery === 'delivered' || r.delivery === 'read').length;
+  const read = rows.filter(r => r.delivery === 'read').length;
+
+  const cards = [['Total Contacts', total, ''], ['Messages Sent', sent, ''], ['Failed', failed, ''], ['Pending', pending, ''],
+    ['Delivered', delivered, pct(delivered, sent) + '% of sent'], ['Read', read, pct(read, sent) + '% of sent']];
+  $('cards').innerHTML = cards.map(c => `<div class="glass"><div class="lbl">${c[0]}</div><div class="num" data-n="${c[1]}">0</div><div class="sub">${c[2] || '&nbsp;'}</div></div>`).join('');
+  $('cards').querySelectorAll('.num').forEach(el => countUp(el, +el.dataset.n));
+
+  const done = pct(sent + failed, total), w = n => total ? n / total * 100 : 0;
+  $('progress').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px"><div class="lbl">Campaign progress</div><div class="sub">${(sent + failed).toLocaleString()} of ${total.toLocaleString()} contacts processed</div></div>
+    <div class="big">${done}% <span class="sub" style="font-size:14px;font-weight:500">complete</span></div>
+    <div class="bar"><i style="width:${w(sent)}%;background:var(--green)"></i><i style="width:${w(failed)}%;background:var(--red)"></i><i style="width:${w(pending)}%;background:var(--amber)"></i></div>
+    <div class="legend"><span><b style="background:var(--green)"></b>Sent ${sent}</span><span><b style="background:var(--red)"></b>Failed ${failed}</span><span><b style="background:var(--amber)"></b>Pending ${pending}</span></div>`;
+
+  // Delivery donut (by Delivery Status)
+  const parts = [['sent','Sent','#9CC5CC'], ['delivered','Delivered','#0F8B8D'], ['read','Read','#22A06B'], ['failed','Failed','#E5484D']]
+    .map(p => ({ l:p[1], c:p[2], n: rows.filter(r => r.delivery === p[0]).length }));
+  const sum = parts.reduce((a, p) => a + p.n, 0), R = 52, C = 2 * Math.PI * R; let off = 0;
+  const arcs = sum ? parts.filter(p => p.n).map(p => { const len = p.n / sum * C, s = `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${p.c}" stroke-width="18" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`; off += len; return s; }).join('') : '';
+  $('donut').innerHTML = `<div class="donut"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Delivery breakdown"><circle cx="70" cy="70" r="${R}" fill="none" stroke="rgba(15,100,110,.1)" stroke-width="18"/>${arcs}
+    <text x="70" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#12303A">${sum}</text><text x="70" y="86" text-anchor="middle" font-size="11" fill="#5E7680">messages</text></svg>
+    <div class="legend" style="flex-direction:column;gap:8px">${parts.map(p => `<span><b style="background:${p.c}"></b>${p.l}: <strong style="color:#12303A">${p.n}</strong> (${pct(p.n, sum)}%)</span>`).join('')}</div></div>`;
+
+  // Failure reasons
+  const fr = {}; rows.filter(r => r.status === 'Failed').forEach(r => { const k = r.error || 'No reason given'; fr[k] = (fr[k] || 0) + 1; });
+  const list = Object.entries(fr).sort((a, b) => b[1] - a[1]), top = list.length ? list[0][1] : 1;
+  $('fails').innerHTML = list.length ? list.map(([k, n]) => `<div class="hbar"><div><span>${esc(k)}</span><strong>${n}</strong></div><div class="track"><i style="width:${n / top * 100}%"></i></div></div>`).join('') : (rows.length ? '<div class="empty">No failed messages. Nice work.</div>' : '<div class="empty">No data yet.</div>');
+
+  // Daily activity: Status = Sent grouped by Sent At date
+  const key = d => d.toLocaleDateString('en-CA'), counts = {};
+  rows.filter(r => r.status === 'Sent' && r.sentAt && !isNaN(r.sentAt)).forEach(r => counts[key(r.sentAt)] = (counts[key(r.sentAt)] || 0) + 1);
+  const ds = Array.from({length:DAYS}, (_, i) => { const d = new Date(Date.now() - (DAYS - 1 - i) * 864e5); return { d, n: counts[key(d)] || 0 }; }), mx = Math.max(1, ...ds.map(x => x.n));
+  $('days').innerHTML = ds.map(x => `<div class="day"><b>${x.n}</b><i style="height:${x.n / mx * 100}px"></i><span>${x.d.toLocaleDateString([], { day:'numeric', month:'short' })}</span></div>`).join('');
+
+  renderTable();
+}
+function filtered() {
+  const t = low(q);
+  return rows.filter(r => (tab === 'All' || r.status === tab) && (!t || low(r.name).includes(t) || r.phone.includes(t.replace(/\D/g, '') || '\u0000')));
+}
+function renderTable() {
+  $('tabs').innerHTML = ['All','Sent','Failed','Pending'].map(t => `<button class="${tab === t ? 'on' : ''}" data-t="${t}">${t}</button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = b.dataset.t; page = 1; renderTable(); });
+  const f = filtered(), pages = Math.max(1, Math.ceil(f.length / PAGE_SIZE)); page = Math.min(page, pages);
+  const slice = f.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  $('rows').innerHTML = slice.length ? slice.map(r => `<tr><td>${esc(r.name) || '-'}</td><td>${esc(mask(r.phone))}</td>
+    <td><span class="pill p-${r.status.replace(/\s/g, '')}">${esc(r.status)}</span></td><td>${esc(cap(r.delivery)) || '-'}</td><td>${esc(fmt(r.sentAt)) || '-'}</td><td>${esc(r.error) || '-'}</td></tr>`).join('')
+    : `<tr><td colspan="6" class="empty">${rows.length ? 'No contacts match your search.' : 'No contacts yet. Once the workflow adds rows to the Contacts sheet, they will appear here.'}</td></tr>`;
+  $('count').textContent = f.length.toLocaleString() + ' contacts'; $('pg').textContent = 'Page ' + page + ' of ' + pages;
+  $('prev').disabled = page <= 1; $('next').disabled = page >= pages;
+}
+
+/* ===== Events ===== */
+$('q').oninput = e => { q = e.target.value; page = 1; renderTable(); };
+$('prev').onclick = () => { page--; renderTable(); };
+$('next').onclick = () => { page++; renderTable(); };
+$('refresh').onclick = () => { skeleton(); load(); };
+$('csv').onclick = () => { // exports the filtered rows exactly as shown (phone numbers stay masked)
+  const head = ['Name','Phone','Status','Delivery Status','Sent At','Error Reason'], cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const body = filtered().map(r => [r.name, mask(r.phone), r.status, cap(r.delivery), fmt(r.sentAt), r.error].map(cell).join(','));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + [head.map(cell).join(',')].concat(body).join('\n')], { type:'text/csv' }));
+  a.download = 'whatsapp-outreach-' + tab.toLowerCase() + '.csv'; a.click(); URL.revokeObjectURL(a.href);
+};
+
+/* Settings tab: the webhook link is saved in this browser only */
+const store = { get: k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+function show(v) {
+  $('viewD').hidden = v !== 'D'; $('viewS').hidden = v !== 'S';
+  $('tabD').classList.toggle('on', v === 'D'); $('tabS').classList.toggle('on', v === 'S');
+}
+$('tabD').onclick = () => show('D'); $('tabS').onclick = () => show('S');
+const showCfg = v => { $('cfg').value = 'window.DASHBOARD_CONFIG = { dataUrl: ' + JSON.stringify(v) + ' };'; $('cfgbox').hidden = !v; };
+const start = getUrl().startsWith('PASTE') ? '' : getUrl();
+$('url').value = start; showCfg(start);
+$('save').onclick = () => {
+  const v = $('url').value.trim(); store.set('dataUrl', v); showCfg(v);
+  $('snote').hidden = false; $('snote').textContent = v ? 'Saved on this device. Open the Dashboard tab to check the data.' : 'Link cleared.';
+  rows = []; skeleton(); load();
+};
+$('copy').onclick = () => { $('cfg').select(); try { navigator.clipboard.writeText($('cfg').value); } catch (e) { document.execCommand('copy'); } $('copy').textContent = 'Copied'; setTimeout(() => $('copy').textContent = 'Copy', 1500); };
+
+skeleton(); load(); setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>
