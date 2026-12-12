@@ -116,18 +116,71 @@ footer{text-align:center;color:var(--mute);font-size:12.5px;padding:22px 0 6px}
 <script src="config.js"></script>
 <script>
 /* ===== Configuration ===== */
-const DATA_URL = "https://abdullahautomatessssssss.app.n8n.cloud/webhook/Whatsapp_Outreach_System"; // default link; the Settings tab link overrides it
-const REFRESH_MS = 60000;                      // auto-refresh interval
-const PAGE_SIZE = 15;                          // table rows per page
-const DAYS = 10;                               // days shown in daily activity
-const CFG = window.DASHBOARD_CONFIG || {};      // shared settings from config.js (same on every device)
+
+// ==========================================
+// WHATSAPP OUTREACH DASHBOARD CONFIGURATION
+// ==========================================
+
+// Default n8n Production Webhook URL
+const DATA_URL = "https://abdullahautomatessssssss.app.n8n.cloud/webhook/Whatsapp_Outreach_System";
+
+// Shared configuration (same across all devices)
+const CFG = window.DASHBOARD_CONFIG || {};
+
+// Dashboard settings
+const REFRESH_MS = 60000;  // Auto-refresh every 60 seconds
+const PAGE_SIZE = 15;      // Table rows per page
+const DAYS = 10;            // Days shown in daily activity
+
+// Get the correct webhook URL
+// Priority: Settings tab > Shared config.js > Default URL
+const getUrl = () => {
+  const savedUrl = store.get('dataUrl');
+  const sharedUrl = CFG.dataUrl;
+
+  return (
+    (savedUrl && savedUrl.trim()) ||
+    (sharedUrl && sharedUrl.trim()) ||
+    DATA_URL
+  );
+};
+
+// ==========================================
+// HELPER FUNCTIONS
+// ==========================================
 
 const $ = id => document.getElementById(id);
-const low = v => String(v == null ? '' : v).trim().toLowerCase();
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
-const STATUS = { pending:'Pending', sent:'Sent', failed:'Failed', 'opted out':'Opted Out' };
-let rows = [], tab = 'All', q = '', page = 1, firstLoad = true;
+
+const low = v =>
+  String(v == null ? '' : v).trim().toLowerCase();
+
+const esc = s =>
+  String(s == null ? '' : s).replace(
+    /[&<>"']/g,
+    c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c])
+  );
+
+const cap = s =>
+  s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+
+const STATUS = {
+  pending: 'Pending',
+  sent: 'Sent',
+  failed: 'Failed',
+  'opted out': 'Opted Out'
+};
+
+let rows = [];
+let tab = 'All';
+let q = '';
+let page = 1;
+let firstLoad = true;
 
 /* ===== Data ===== */
 function normalize(r) {
